@@ -1,0 +1,36 @@
+logging:
+  level:
+    root: INFO
+    com.pshu.app.order: ${APP_LOG_LEVEL:INFO}
+server:
+  port: 8070
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/order
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  kafka:
+    producer:
+      bootstrap-servers: localhost:9092
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring:
+          json:
+            type:
+              mapping: >
+                orderCreated:com.pshu.app.order.domain.event.OrderCreatedEvent,
+                orderReceived:com.pshu.app.order.domain.event.OrderReceivedEvent,
+                orderStatusUpdated:com.pshu.app.order.domain.event.OrderStatusUpdatedEvent
+app:
+  kafka:
+    topics:
+      order-received: order-confirmations
+      order-created: order-creations
+      order-status-updated: order-status-updates

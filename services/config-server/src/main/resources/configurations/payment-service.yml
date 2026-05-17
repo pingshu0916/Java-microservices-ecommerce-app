@@ -1,0 +1,34 @@
+logging:
+  level:
+    root: INFO
+    com.pshu.app.payment: ${APP_LOG_LEVEL:INFO}
+server:
+  port: 8060
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payment
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  kafka:
+    producer:
+      bootstrap-servers: localhost:9092
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring:
+          json:
+            type:
+              mapping: paymentReceived:com.pshu.app.payment.domain.event.PaymentReceivedEvent
+iyzipay:
+  api:
+    key: ${IYZIPAY_API_KEY}
+  secret:
+    key: ${IYZIPAY_SECRET_KEY}
+  base:
+    url: https://sandbox-api.iyzipay.com

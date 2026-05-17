@@ -1,0 +1,41 @@
+logging:
+  level:
+    root: INFO
+    com.pshu.app.ordersearch: ${APP_LOG_LEVEL:INFO}
+    com.pshu.app.productsearch: ${APP_LOG_LEVEL:INFO}
+server:
+  port: 8015
+spring:
+  application:
+    name: search-service
+  elasticsearch:
+    uris: https://localhost:9200
+    username: ${ELASTICSEARCH_USERNAME}
+    password: ${ELASTICSEARCH_PASSWORD}
+    ssl:
+      ca-certificate: /Users/berkesayin/Documents/apps/elasticsearch-8.17.4/config/certs/http_ca.crt
+      verification-mode: certificate
+    connection-timeout: 5s
+    socket-timeout: 3s
+  kafka:
+    consumer:
+      bootstrap-servers: localhost:9092
+      group-id: search-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring:
+          json:
+            trusted:
+              packages: "com.pshu.app.consumer.event.*"
+            type:
+              mapping: >
+                productPublished:com.pshu.app.consumer.event.ProductPublishedEvent,
+                productUnpublished:com.pshu.app.consumer.event.ProductUnpublishedEvent,
+                orderCreated:com.pshu.app.consumer.event.OrderCreatedEvent
+app:
+  kafka:
+    topics:
+      product-events: product-events
+      order-created: order-creations
